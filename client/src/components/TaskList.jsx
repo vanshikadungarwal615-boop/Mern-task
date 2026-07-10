@@ -1,86 +1,78 @@
-import { useEffect, useState } from "react";
+import {useEffect,useState} from "react";
 import api from "../api";
 import TaskCard from "./TaskCard";
 import TaskForm from "./TaskForm";
 import "./TaskList.css";
 
-function TaskList() {
 
-  const [tasks, setTasks] = useState([]);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
+function TaskList(){
 
-  const fetchTasks = () => {
-    api.get("/tasks")
-      .then((res) => setTasks(res.data))
-      .catch((err) => console.log(err));
-  };
+const [tasks,setTasks]=useState([]);
 
-  useEffect(() => {
-    fetchTasks();
-  }, []);
 
-  const filteredTasks = tasks.filter((task) => {
+const fetchTasks=async()=>{
 
-    const matchSearch =
-      task.title.toLowerCase().includes(search.toLowerCase());
+try{
 
-    const matchFilter =
-      filter === "All" || task.status === filter;
+const res=await api.get("/tasks");
 
-    return matchSearch && matchFilter;
+setTasks(res.data);
 
-  });
+}catch(error){
 
-  return (
-
-    <div className="task-container">
-
-      <div className="task-header">
-
-        <h2>Your Tasks</h2>
-
-        <TaskForm refresh={fetchTasks}/>
-
-      </div>
-
-      <div className="toolbar">
-
-        <input
-          type="text"
-          placeholder="Search Task..."
-          value={search}
-          onChange={(e)=>setSearch(e.target.value)}
-        />
-
-        <select
-          value={filter}
-          onChange={(e)=>setFilter(e.target.value)}
-        >
-          <option>All</option>
-          <option>Pending</option>
-          <option>In Progress</option>
-          <option>Completed</option>
-        </select>
-
-      </div>
-
-      <div className="task-grid">
-
-        {filteredTasks.map(task=>(
-          <TaskCard
-            key={task._id}
-            task={task}
-            refresh={fetchTasks}
-          />
-        ))}
-
-      </div>
-
-    </div>
-
-  );
+console.log(error);
 
 }
+
+};
+
+
+useEffect(()=>{
+
+fetchTasks();
+
+},[]);
+
+
+
+return(
+
+<div>
+
+<TaskForm refresh={fetchTasks}/>
+
+
+<h2>
+Your Tasks
+</h2>
+
+
+{tasks.length===0 ? (
+
+<h3>No tasks available</h3>
+
+):(
+
+
+tasks.map(task=>(
+
+<TaskCard
+key={task._id}
+task={task}
+refresh={fetchTasks}
+/>
+
+))
+
+
+)}
+
+
+</div>
+
+)
+
+}
+
 
 export default TaskList;

@@ -1,25 +1,26 @@
 import { useEffect, useState } from "react";
 import api from "../api";
-import TaskList from "../components/TaskList";
 import Navbar from "../components/Navbar";
+import TaskList from "../components/TaskList";
 import "./Dashboard.css";
 
 
-function Dashboard(){
+function Dashboard() {
 
-  const [tasks,setTasks] = useState([]);
+  const [tasks, setTasks] = useState([]);
 
-  const [darkMode,setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
 
 
-  const fetchTasks = async()=>{
+  const fetchTasks = async () => {
 
-    try{
+    try {
 
       const res = await api.get("/tasks");
+
       setTasks(res.data);
 
-    }catch(error){
+    } catch (error) {
 
       console.log(error);
 
@@ -28,73 +29,76 @@ function Dashboard(){
   };
 
 
-  useEffect(()=>{
+  useEffect(() => {
 
     fetchTasks();
 
-  },[]);
+  }, []);
 
 
 
-  const total = tasks.length;
+  const totalTasks = tasks.length;
 
 
-  const pending = tasks.filter(
-    task => task.status === "Pending"
+  const pendingTasks = tasks.filter(
+    (task) => task.status === "Pending"
   ).length;
 
 
-  const progress = tasks.filter(
-    task => task.status === "In Progress"
+  const progressTasks = tasks.filter(
+    (task) => task.status === "In Progress"
   ).length;
 
 
-  const completed = tasks.filter(
-    task => task.status === "Completed"
+  const completedTasks = tasks.filter(
+    (task) => task.status === "Completed"
   ).length;
 
 
 
-  return(
+  return (
 
     <div className={darkMode ? "dashboard dark" : "dashboard"}>
 
 
-      <Navbar/>
+      <Navbar />
 
 
-      <button 
-      className="mode-btn"
-      onClick={()=>setDarkMode(!darkMode)}
+      <button
+        className="mode-btn"
+        onClick={() => setDarkMode(!darkMode)}
       >
 
-      {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+        {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
 
       </button>
 
 
 
-      <div className="welcome">
+      <section className="welcome">
 
         <h1>
           Task Manager Dashboard
         </h1>
 
         <p>
-          Organize your work and track your progress
+          Manage your tasks efficiently and track progress
         </p>
 
-      </div>
+      </section>
 
 
 
-      <div className="stats">
+      <section className="stats">
 
 
         <div className="stat-card">
 
           <h3>Total Tasks</h3>
-          <h1>{total}</h1>
+
+          <h1>
+            {totalTasks}
+          </h1>
 
         </div>
 
@@ -103,7 +107,10 @@ function Dashboard(){
         <div className="stat-card">
 
           <h3>Pending</h3>
-          <h1>{pending}</h1>
+
+          <h1>
+            {pendingTasks}
+          </h1>
 
         </div>
 
@@ -112,7 +119,10 @@ function Dashboard(){
         <div className="stat-card">
 
           <h3>In Progress</h3>
-          <h1>{progress}</h1>
+
+          <h1>
+            {progressTasks}
+          </h1>
 
         </div>
 
@@ -121,20 +131,23 @@ function Dashboard(){
         <div className="stat-card">
 
           <h3>Completed</h3>
-          <h1>{completed}</h1>
+
+          <h1>
+            {completedTasks}
+          </h1>
 
         </div>
 
 
-      </div>
+      </section>
 
 
 
-      <div className="tasks-section">
+      <section className="tasks-section">
 
-        <TaskList/>
+        <TaskList onUpdate={fetchTasks} />
 
-      </div>
+      </section>
 
 
     </div>
