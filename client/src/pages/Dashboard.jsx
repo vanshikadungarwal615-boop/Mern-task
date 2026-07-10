@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../api";
 import Navbar from "../components/Navbar";
 import TaskList from "../components/TaskList";
 import "./Dashboard.css";
@@ -8,18 +9,31 @@ function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [darkMode, setDarkMode] = useState(false);
 
+  const fetchTasks = async () => {
+    try {
+      const res = await api.get("/tasks");
+      setTasks(res.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
+
   const totalTasks = tasks.length;
 
   const pendingTasks = tasks.filter(
-    (task) => task.status === "Pending"
+    task => task.status === "Pending"
   ).length;
 
   const progressTasks = tasks.filter(
-    (task) => task.status === "In Progress"
+    task => task.status === "In Progress"
   ).length;
 
   const completedTasks = tasks.filter(
-    (task) => task.status === "Completed"
+    task => task.status === "Completed"
   ).length;
 
   return (
@@ -29,58 +43,48 @@ function Dashboard() {
 
       <div className="dashboard-header">
 
-        <div className="welcome">
-
+        <div>
           <h1>Task Manager Dashboard</h1>
-
-          <p>
-            Organize your work, track your progress and stay productive.
-          </p>
-
+          <p>Manage your work efficiently.</p>
         </div>
 
         <button
           className="mode-btn"
           onClick={() => setDarkMode(!darkMode)}
         >
-          {darkMode ? "☀ Light Mode" : "🌙 Dark Mode"}
+          {darkMode ? "☀ Light" : "🌙 Dark"}
         </button>
 
       </div>
 
       <div className="stats">
 
-        <div className="stat-card total">
-          <h3>Total Tasks</h3>
+        <div className="stat-card">
+          <h3>Total</h3>
           <h1>{totalTasks}</h1>
         </div>
 
-        <div className="stat-card pending">
+        <div className="stat-card">
           <h3>Pending</h3>
           <h1>{pendingTasks}</h1>
         </div>
 
-        <div className="stat-card progress">
+        <div className="stat-card">
           <h3>In Progress</h3>
           <h1>{progressTasks}</h1>
         </div>
 
-        <div className="stat-card completed">
+        <div className="stat-card">
           <h3>Completed</h3>
           <h1>{completedTasks}</h1>
         </div>
 
       </div>
 
-      <div className="tasks-section">
-
-        <TaskList
-          onUpdate={(updatedTasks) => {
-            setTasks(updatedTasks);
-          }}
-        />
-
-      </div>
+      <TaskList
+        tasks={tasks}
+        refresh={fetchTasks}
+      />
 
     </div>
   );

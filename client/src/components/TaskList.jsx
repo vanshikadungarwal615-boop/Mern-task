@@ -1,76 +1,49 @@
-import { useEffect, useState } from "react";
-import api from "../api";
 import TaskCard from "./TaskCard";
 import TaskForm from "./TaskForm";
 import "./TaskList.css";
 
-function TaskList({ onUpdate }) {
-
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const fetchTasks = async () => {
-    try {
-
-      setLoading(true);
-
-      const res = await api.get("/tasks");
-
-      setTasks(res.data);
-
-      if (onUpdate) {
-        onUpdate(res.data);
-      }
-
-    } catch (error) {
-
-      console.error(error);
-
-    } finally {
-
-      setLoading(false);
-
-    }
-  };
-
-  useEffect(() => {
-
-    fetchTasks();
-
-  }, []);
+function TaskList({ tasks, refresh }) {
 
   return (
+
     <div className="task-list">
 
-      <TaskForm refresh={fetchTasks} />
+      <TaskForm refresh={refresh} />
 
-      <h2>Your Tasks</h2>
+      <h2 className="task-heading">
+        Your Tasks
+      </h2>
 
-      {loading ? (
+      {tasks.length === 0 ? (
 
-        <p>Loading tasks...</p>
+        <div className="empty-task">
 
-      ) : tasks.length === 0 ? (
-
-        <div className="empty-state">
           <h3>📋 No Tasks Yet</h3>
-          <p>Create your first task to get started.</p>
+
+          <p>
+            Click <b>Add Task</b> to create your first task.
+          </p>
+
         </div>
 
       ) : (
 
         tasks.map((task) => (
+
           <TaskCard
             key={task._id}
             task={task}
-            refresh={fetchTasks}
+            refresh={refresh}
           />
+
         ))
 
       )}
 
     </div>
+
   );
+
 }
 
 export default TaskList;
