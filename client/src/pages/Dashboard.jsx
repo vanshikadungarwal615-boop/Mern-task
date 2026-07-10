@@ -145,7 +145,7 @@ function Dashboard() {
 
       <section className="tasks-section">
 
-        <TaskList onUpdate={fetchTasks} />
+        <TaskList onUpdate={(data)=>setTasks(data)} />
 
       </section>
 
