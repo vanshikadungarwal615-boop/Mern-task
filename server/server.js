@@ -1,9 +1,8 @@
 const dns = require("dns");
-dns.setServers(["8.8.8.8","8.8.4.4"]);
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 console.log(dns.getServers());
 
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
 const dotenv = require("dotenv");
 
@@ -11,7 +10,9 @@ dotenv.config();
 
 const connectDB = require("./config/db");
 
-const taskRoutes = require("./routes/TaskRoutes");
+// Routes
+const taskRoutes = require("./routes/taskRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use(express.json());
 
 // Routes
 app.use("/api/tasks", taskRoutes);
+app.use("/api/auth", authRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

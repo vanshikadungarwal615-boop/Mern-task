@@ -1,0 +1,71 @@
+.register-page{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#eef2ff;
+}
+
+.register-card{
+width:420px;
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 15px 35px rgba(0,0,0,.2);
+}
+
+.register-card h1{
+text-align:center;
+color:#2563eb;
+margin-bottom:10px;
+}
+
+.register-card p{
+text-align:center;
+color:gray;
+margin-bottom:25px;
+}
+
+.register-card input{
+width:100%;
+padding:14px;
+margin-bottom:18px;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:16px;
+}
+
+.register-card input:focus{
+outline:none;
+border:2px solid #2563eb;
+}
+
+.register-card button{
+width:100%;
+padding:15px;
+background:#2563eb;
+border:none;
+border-radius:10px;
+font-size:18px;
+color:white;
+cursor:pointer;
+}
+
+.register-card button:hover{
+background:#1d4ed8;
+}
+
+.register-card span{
+display:block;
+text-align:center;
+margin-top:20px;
+}
+
+.register-card a{
+display:block;
+text-align:center;
+margin-top:10px;
+color:#2563eb;
+text-decoration:none;
+font-weight:bold;
+}
