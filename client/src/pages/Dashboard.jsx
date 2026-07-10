@@ -1,54 +1,147 @@
-import Navbar from "../components/Navbar";
+import { useEffect, useState } from "react";
+import api from "../api";
 import TaskList from "../components/TaskList";
+import Navbar from "../components/Navbar";
 import "./Dashboard.css";
 
-function Dashboard() {
-  return (
-    <>
-      <Navbar />
 
-      <div className="dashboard">
+function Dashboard(){
 
-        <div className="dashboard-header">
+  const [tasks,setTasks] = useState([]);
 
-          <h1>Task Dashboard</h1>
+  const [darkMode,setDarkMode] = useState(false);
 
-          <p>
-            Organize your work efficiently
-          </p>
 
-        </div>
+  const fetchTasks = async()=>{
 
-        <div className="stats">
+    try{
 
-          <div className="card total">
-            <h2>Total Tasks</h2>
-            <h1>12</h1>
-          </div>
+      const res = await api.get("/tasks");
+      setTasks(res.data);
 
-          <div className="card pending">
-            <h2>Pending</h2>
-            <h1>5</h1>
-          </div>
+    }catch(error){
 
-          <div className="card progress">
-            <h2>In Progress</h2>
-            <h1>4</h1>
-          </div>
+      console.log(error);
 
-          <div className="card complete">
-            <h2>Completed</h2>
-            <h1>3</h1>
-          </div>
+    }
 
-        </div>
+  };
 
-        <TaskList />
+
+  useEffect(()=>{
+
+    fetchTasks();
+
+  },[]);
+
+
+
+  const total = tasks.length;
+
+
+  const pending = tasks.filter(
+    task => task.status === "Pending"
+  ).length;
+
+
+  const progress = tasks.filter(
+    task => task.status === "In Progress"
+  ).length;
+
+
+  const completed = tasks.filter(
+    task => task.status === "Completed"
+  ).length;
+
+
+
+  return(
+
+    <div className={darkMode ? "dashboard dark" : "dashboard"}>
+
+
+      <Navbar/>
+
+
+      <button 
+      className="mode-btn"
+      onClick={()=>setDarkMode(!darkMode)}
+      >
+
+      {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+
+      </button>
+
+
+
+      <div className="welcome">
+
+        <h1>
+          Task Manager Dashboard
+        </h1>
+
+        <p>
+          Organize your work and track your progress
+        </p>
 
       </div>
 
-    </>
+
+
+      <div className="stats">
+
+
+        <div className="stat-card">
+
+          <h3>Total Tasks</h3>
+          <h1>{total}</h1>
+
+        </div>
+
+
+
+        <div className="stat-card">
+
+          <h3>Pending</h3>
+          <h1>{pending}</h1>
+
+        </div>
+
+
+
+        <div className="stat-card">
+
+          <h3>In Progress</h3>
+          <h1>{progress}</h1>
+
+        </div>
+
+
+
+        <div className="stat-card">
+
+          <h3>Completed</h3>
+          <h1>{completed}</h1>
+
+        </div>
+
+
+      </div>
+
+
+
+      <div className="tasks-section">
+
+        <TaskList/>
+
+      </div>
+
+
+    </div>
+
   );
+
 }
+
 
 export default Dashboard;

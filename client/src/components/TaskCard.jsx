@@ -1,55 +1,117 @@
-import { FaTrash, FaEdit } from "react-icons/fa";
+import {useState} from "react";
 import api from "../api";
 import "./TaskCard.css";
 
-function TaskCard({ task, refresh }) {
 
-  const deleteTask = async () => {
+function TaskCard({task,refresh}){
 
-    if (!window.confirm("Delete this task?")) return;
+const [edit,setEdit]=useState(false);
 
-    try{
-      await api.delete(`/tasks/${task._id}`);
-      refresh();
-    }
-    catch(err){
-      alert("Unable to delete task");
-    }
+const [title,setTitle]=useState(task.title);
+const [description,setDescription]=useState(task.description);
+const [status,setStatus]=useState(task.status);
 
-  };
 
-  const statusClass = task.status
-    .toLowerCase()
-    .replace(/\s+/g,"-");
 
-  return (
+const updateTask=async()=>{
 
-    <div className={`task-card ${statusClass}`}>
+await api.put(`/tasks/${task._id}`,{
+title,
+description,
+status
+});
 
-      <div className="top">
+setEdit(false);
 
-        <h3>{task.title}</h3>
+refresh();
 
-        <div className="icons">
+};
 
-          <FaEdit className="edit"/>
 
-          <FaTrash
-            className="delete"
-            onClick={deleteTask}
-          />
 
-        </div>
+const deleteTask=async()=>{
 
-      </div>
+await api.delete(`/tasks/${task._id}`);
 
-      <p>{task.description}</p>
+refresh();
 
-      <span>{task.status}</span>
+};
 
-    </div>
 
-  );
+
+return(
+
+<div className="task-card">
+
+
+{edit ? (
+
+<>
+
+<input
+value={title}
+onChange={(e)=>setTitle(e.target.value)}
+/>
+
+
+<textarea
+value={description}
+onChange={(e)=>setDescription(e.target.value)}
+/>
+
+
+<select
+value={status}
+onChange={(e)=>setStatus(e.target.value)}
+>
+
+<option>Pending</option>
+<option>In Progress</option>
+<option>Completed</option>
+
+</select>
+
+
+<button onClick={updateTask}>
+Save
+</button>
+
+
+</>
+
+):(
+
+
+<>
+
+<h3>{task.title}</h3>
+
+<p>{task.description}</p>
+
+<span>{task.status}</span>
+
+
+<div>
+
+<button onClick={()=>setEdit(true)}>
+Edit
+</button>
+
+
+<button onClick={deleteTask}>
+Delete
+</button>
+
+</div>
+
+</>
+
+)}
+
+
+</div>
+
+)
 
 }
 
